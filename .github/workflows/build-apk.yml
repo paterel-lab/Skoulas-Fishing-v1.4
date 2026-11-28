@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      - { uses: android-actions/setup-android@v3, with: { packages: platform-tools } }
 
       - name: Install libraries
         run: npm install --no-audit --no-fund
