@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main, master]
+    paths-ignore: ['rc9-android/**', '.github/workflows/build-rc9.yml']
   workflow_dispatch:
 
 permissions:
