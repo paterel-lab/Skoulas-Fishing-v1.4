@@ -1,6 +1,8 @@
 {
-  "appId": "gr.skoulas.rc9",
-  "appName": "Skoulas RC9",
+  "appId": "gr.skoulas.fishing",
+  "appName": "Skoulas Fishing",
   "webDir": "www",
-  "android": { "backgroundColor": "#070d19" }
+  "android": {
+    "backgroundColor": "#020617"
+  }
 }

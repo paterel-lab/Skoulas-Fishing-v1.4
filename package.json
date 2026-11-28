@@ -1,9 +1,12 @@
 {
-  "name": "skoulas-rc9-android",
-  "version": "9.2.0",
+  "name": "skoulas-fishing",
+  "version": "1.5.0",
   "private": true,
-  "description": "Skoulas Fishing RC9.2 ως εφαρμογή Android (Capacitor) — ξεχωριστή από την v1.x",
-  "scripts": { "build": "node scripts/build.mjs", "android:setup": "node scripts/android-setup.mjs" },
+  "description": "Έξυπνος Βοηθός Παράκτιου Ψαρέματος Κρήτης — Android (Capacitor)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "android:setup": "node scripts/android-setup.mjs"
+  },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
@@ -13,7 +16,12 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
+    "@fontsource/inter": "^5.0.0",
     "esbuild": "^0.25.0",
-    "sharp": "^0.33.0"
+    "leaflet": "1.9.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "sharp": "^0.33.0",
+    "tailwindcss": "3.4.17"
   }
 }
