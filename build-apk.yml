@@ -1,0 +1,63 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools   # το παλιό πακέτο "tools" δεν υπάρχει πια
+
+      - name: Εγκατάσταση βιβλιοθηκών
+        run: npm install --no-audit --no-fund
+
+      - name: Κατασκευή εφαρμογής (www)
+        run: node scripts/build.mjs
+
+      - name: Δημιουργία έργου Android
+        run: npx cap add android
+
+      - name: Ρυθμίσεις Android (GPS, εικονίδιο, υπογραφή)
+        run: node scripts/android-setup.mjs
+
+      - name: Συγχρονισμός
+        run: npx cap sync android
+
+      - name: Κατασκευή APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Skoulas-Fishing-${APP_VERSION}.apk"
+
+      - name: Αρχείο APK (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Skoulas-Fishing-APK
+          path: Skoulas-Fishing-*.apk
+
+      - name: Δημοσίευση στα Releases (εύκολο κατέβασμα από κινητό)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.APP_VERSION }}-build${{ github.run_number }}
+          name: Skoulas Fishing ${{ env.APP_VERSION }} (build ${{ github.run_number }})
+          files: Skoulas-Fishing-*.apk
