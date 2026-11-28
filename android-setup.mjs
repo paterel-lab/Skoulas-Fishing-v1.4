@@ -7,7 +7,7 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const APP = path.join(ROOT, "android/app");
 const RES = path.join(APP, "src/main/res");
-const BG = "#020617";
+const BG = "#070d19";
 
 const edit = (file, fn) => { const p = path.join(ROOT, file); fs.writeFileSync(p, fn(fs.readFileSync(p, "utf8"))); };
 
@@ -24,9 +24,10 @@ edit("android/variables.gradle", g => g.replace(/targetSdkVersion\s*=\s*\d+/, "t
 
 // 3) Αριθμός έκδοσης = αριθμός build (κάθε νέο APK αναβαθμίζει το προηγούμενο)
 const run = Number(process.env.GITHUB_RUN_NUMBER || 1);
-// Η έκδοση διαβάζεται από το APP_VERSION του src/index.html (π.χ. "v1.0")
-const ver = (fs.readFileSync(path.join(ROOT, "src/index.html"), "utf8").match(/const APP_VERSION = "v?([\d.]+)"/) || [, "1.0"])[1];
-if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `APP_VERSION=v${ver}\n`);
+// Έκδοση από το package.json (π.χ. 9.2.0 → «RC9.2»)
+const pv = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version.split(".");
+const ver = "RC" + pv[0] + "." + pv[1];
+if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `APP_VERSION=${ver}\n`);
 edit("android/app/build.gradle", g => {
   g = g.replace(/versionCode\s+\d+/, `versionCode ${run}`).replace(/versionName\s+"[^"]*"/, `versionName "${ver}"`);
   // Σταθερό κλειδί υπογραφής: οι ενημερώσεις εγκαθίστανται πάνω στην παλιά χωρίς να χαθούν τα δεδομένα
@@ -71,7 +72,7 @@ fs.writeFileSync(path.join(RES, "mipmap-anydpi-v26/ic_launcher.xml"), adaptive);
 fs.writeFileSync(path.join(RES, "mipmap-anydpi-v26/ic_launcher_round.xml"), adaptive);
 fs.mkdirSync(path.join(RES, "values"), { recursive: true });
 fs.writeFileSync(path.join(RES, "values/ic_launcher_background.xml"),
-  `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B1736</color>\n</resources>\n`);
+  `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F3D3A</color>\n</resources>\n`);
 
 // 5) Οθόνη έναρξης: σκούρο φόντο με το εικονίδιο (αντί για το προεπιλεγμένο λευκό)
 const splash = async (w, h, out) => {
@@ -83,4 +84,4 @@ const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.
 const splashes = walk(RES).filter(f => path.basename(f) === "splash.png");
 for (const f of splashes) await (f.includes("land") ? splash(1920, 1080, f) : splash(1080, 1920, f));
 
-console.log(`✅ Android ρυθμίστηκε (έκδοση v${ver}, build ${run}, ${splashes.length} οθόνες έναρξης)`);
+console.log(`✅ Android ρυθμίστηκε (έκδοση ${ver}, build ${run}, ${splashes.length} οθόνες έναρξης)`);
